@@ -1,0 +1,102 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  nom       String
+  prenom    String
+  email     String   @unique
+  password  String
+  role      String   @default("MEMBRE")
+  actif     Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  cotisations        Cotisation[] @relation("MembreCotisation")
+  cotisationsValidees Cotisation[] @relation("ValidateurCotisation")
+  depenses           Depense[]
+  recettes           Recette[]
+  projets            Projet[]
+  rapportsProjets    RapportProjet[] @relation("SoumetteurRapport")
+  rapportsValides    RapportProjet[] @relation("ValidateurRapport")
+}
+
+model Cotisation {
+  id             String   @id @default(cuid())
+  membreId       String
+  montant        Float
+  preuvePaiement String
+  statut         String   @default("EN_ATTENTE")
+  commentaire    String?
+  valideParId    String?
+  datePaiement   DateTime @default(now())
+  createdAt      DateTime @default(now())
+
+  membre    User  @relation("MembreCotisation", fields: [membreId], references: [id])
+  validePar User? @relation("ValidateurCotisation", fields: [valideParId], references: [id])
+}
+
+model Projet {
+  id          String   @id @default(cuid())
+  nom         String
+  description String?
+  directeurId String
+  dateDebut   DateTime @default(now())
+  dateFin     DateTime?
+  createdAt   DateTime @default(now())
+
+  directeur       User            @relation(fields: [directeurId], references: [id])
+  depenses        Depense[]
+  rapportsProjets RapportProjet[]
+}
+
+model Depense {
+  id           String   @id @default(cuid())
+  montant      Float
+  description  String
+  date         DateTime @default(now())
+  projetId     String?
+  justificatif String
+  creeParId    String
+  createdAt    DateTime @default(now())
+
+  creePar User    @relation(fields: [creeParId], references: [id])
+  projet  Projet? @relation(fields: [projetId], references: [id])
+}
+
+model Recette {
+  id           String   @id @default(cuid())
+  montant      Float
+  description  String
+  source       String?
+  date         DateTime @default(now())
+  justificatif String
+  creeParId    String
+  createdAt    DateTime @default(now())
+
+  creePar User @relation(fields: [creeParId], references: [id])
+}
+
+model RapportProjet {
+  id            String   @id @default(cuid())
+  projetId      String
+  soumisParId   String
+  totalRevenus  Float
+  totalDepenses Float
+  details       String
+  piecesJointes String?
+  statut        String   @default("SOUMIS")
+  commentaire   String?
+  valideParId   String?
+  createdAt     DateTime @default(now())
+
+  projet    Projet @relation(fields: [projetId], references: [id])
+  soumisPar User   @relation("SoumetteurRapport", fields: [soumisParId], references: [id])
+  validePar User?  @relation("ValidateurRapport", fields: [valideParId], references: [id])
+}
