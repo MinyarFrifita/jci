@@ -888,15 +888,42 @@ textarea.form-control { resize: vertical; min-height: 90px; }
 .animate-fade-in-up { animation: fadeInUp 0.4s ease; }
 
 /* ============================================================ RESPONSIVE */
-@media (max-width: 768px) {
-  :root { --sidebar-width: 0px; }
-  .sidebar { transform: translateX(-100%); }
+@media (max-width: 1024px) {
+  .main-content { margin-left: 0; }
+  .sidebar { transform: translateX(-100%); width: 260px; transition: transform var(--transition); }
+  .sidebar.open { transform: translateX(0); box-shadow: var(--shadow-lg); }
   .page-content { padding: 20px 16px; }
   .topbar { left: 0; padding: 0 16px; }
   .stats-grid { grid-template-columns: 1fr 1fr; }
+  .topbar-menu-btn { display: flex !important; }
+  .hide-on-mobile { display: none !important; }
 }
 @media (max-width: 500px) {
   .stats-grid { grid-template-columns: 1fr; }
+}
+
+.topbar-menu-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: none;
+  color: var(--text-primary);
+  margin-right: 12px;
+  cursor: pointer;
+  padding: 4px;
+}
+.topbar-menu-btn svg {
+  width: 24px;
+  height: 24px;
+}
+.sidebar-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 95;
+  backdrop-filter: blur(2px);
+  animation: fadeIn 0.2s ease;
 }
 
 /* ============================================================ LINK */

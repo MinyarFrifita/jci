@@ -105,7 +105,7 @@ const navItems = [
   },
 ];
 
-export default function Sidebar() {
+export default function Sidebar({ isOpen, setIsOpen }: { isOpen?: boolean, setIsOpen?: (v: boolean) => void }) {
   const pathname = usePathname();
   const { data: session } = useSession();
   const role = (session?.user as { role?: string })?.role || "MEMBRE";
@@ -113,7 +113,7 @@ export default function Sidebar() {
   const initials = name.split(" ").map((n: string) => n[0]).join("").substring(0, 2).toUpperCase();
 
   return (
-    <aside className="sidebar">
+    <aside className={`sidebar ${isOpen ? "open" : ""}`}>
       <div className="sidebar-logo">
         <div style={{
           width: 40, height: 40,
