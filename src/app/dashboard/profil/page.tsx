@@ -16,6 +16,13 @@ export default function ProfilPage() {
   const [msg, setMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
   const permissions: Record<string, string[]> = {
+    SUPER_ADMIN: [
+      "Accès complet et illimité à toutes les fonctionnalités",
+      "Gestion des utilisateurs et des rôles",
+      "Compte protégé — ne peut pas être modifié ou supprimé",
+      "Validation des rapports de projets",
+      "Consultation de tous les rapports financiers",
+    ],
     ADMIN: [
       "Accès complet à toutes les fonctionnalités",
       "Gestion des utilisateurs et des rôles",
@@ -67,7 +74,7 @@ export default function ProfilPage() {
             <h3 style={{ fontSize: 20, fontWeight: 700, marginBottom: 4 }}>{name}</h3>
             <p style={{ color: "var(--text-secondary)", fontSize: 14 }}>{email}</p>
             <div style={{ marginTop: 12 }}>
-              <span className={`badge ${role === "ADMIN" ? "badge-warning" : role === "TRESORIER" ? "badge-info" : "badge-teal"}`}
+              <span className={`badge ${role === "SUPER_ADMIN" ? "badge-danger" : role === "ADMIN" ? "badge-warning" : role === "TRESORIER" ? "badge-info" : "badge-teal"}`}
                 style={{ fontSize: 13, padding: "5px 14px" }}>
                 {getRoleLabel(role)}
               </span>

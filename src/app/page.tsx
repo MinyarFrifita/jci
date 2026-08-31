@@ -11,6 +11,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [rememberMe, setRememberMe] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -20,6 +21,7 @@ export default function LoginPage() {
     const result = await signIn("credentials", {
       email,
       password,
+      rememberMe: rememberMe ? "true" : "false",
       redirect: false,
     });
 
@@ -94,6 +96,19 @@ export default function LoginPage() {
               required
               autoComplete="current-password"
             />
+          </div>
+
+          <div style={{ display: "flex", alignItems: "center", marginBottom: 16, gap: 8 }}>
+            <input 
+              type="checkbox" 
+              id="rememberMe" 
+              checked={rememberMe} 
+              onChange={(e) => setRememberMe(e.target.checked)} 
+              style={{ width: 16, height: 16, accentColor: "var(--primary-blue)", cursor: "pointer" }}
+            />
+            <label htmlFor="rememberMe" style={{ fontSize: 13, color: "var(--text-secondary)", cursor: "pointer" }}>
+              Se souvenir de moi
+            </label>
           </div>
 
           <button

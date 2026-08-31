@@ -154,7 +154,7 @@ export default function RapportsPage() {
                       <td style={{ color: "var(--text-secondary)", fontSize: 13 }}>{formatDate(r.date)}</td>
                       <td style={{ color: "var(--text-secondary)", fontSize: 13 }}>{r.creePar?.prenom} {r.creePar?.nom}</td>
                       <td><span className="amount-positive">{formatCurrency(r.montant)}</span></td>
-                      <td><a href={r.justificatif} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm">📎 Voir</a></td>
+                      <td>{r.justificatif ? <a href={r.justificatif} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm">📎 Voir</a> : <span style={{color: "var(--text-muted)"}}>—</span>}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -185,7 +185,7 @@ export default function RapportsPage() {
                       <td style={{ color: "var(--text-secondary)", fontSize: 13 }}>{formatDate(d.date)}</td>
                       <td style={{ color: "var(--text-secondary)", fontSize: 13 }}>{d.creePar?.prenom} {d.creePar?.nom}</td>
                       <td><span className="amount-negative">{formatCurrency(d.montant)}</span></td>
-                      <td><a href={d.justificatif} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm">📎 Voir</a></td>
+                      <td>{d.justificatif ? <a href={d.justificatif} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm">📎 Voir</a> : <span style={{color: "var(--text-muted)"}}>—</span>}</td>
                     </tr>
                   ))}
                 </tbody>

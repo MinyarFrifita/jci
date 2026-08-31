@@ -52,7 +52,7 @@ export default function DepensesPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError("");
-    if (!form.justificatif) { setFormError("Un justificatif est obligatoire pour toute opération financière."); return; }
+    setFormError("");
     if (!form.montant || parseFloat(form.montant) <= 0) { setFormError("Montant invalide."); return; }
     setSubmitting(true);
 
@@ -61,7 +61,7 @@ export default function DepensesPage() {
       montant: parseFloat(form.montant),
       description: form.description,
       date: form.date,
-      ...(tab === "depenses" && form.projetId ? { projetId: form.projetId } : {}),
+      ...(tab === "depenses" && form.projetId && form.projetId !== "AUTRE" ? { projetId: form.projetId } : {}),
       ...(tab === "recettes" ? { source: form.source } : {}),
       justificatif: form.justificatif,
     };
@@ -143,12 +143,11 @@ export default function DepensesPage() {
         </div>
       </div>
 
-      {/* Alert: justificatif obligatoire */}
       <div className="alert alert-info" style={{ marginBottom: 20 }}>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
           <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
         </svg>
-        Toute opération financière doit être accompagnée d'un justificatif (facture, reçu ou virement). Les opérations sans justificatif ne sont pas acceptées.
+        Il est recommandé de joindre un justificatif (facture, reçu ou virement) pour toute opération financière.
       </div>
 
       {/* Summary Cards */}
@@ -233,12 +232,16 @@ export default function DepensesPage() {
                   <td style={{ fontSize: 13 }}>{d.projet?.nom || <span style={{ color: "var(--text-muted)" }}>—</span>}</td>
                   <td style={{ fontSize: 13, color: "var(--text-secondary)" }}>{d.creePar?.prenom} {d.creePar?.nom}</td>
                   <td>
-                    <a href={d.justificatif} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ width: 14, height: 14 }}>
-                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
-                      </svg>
-                      Voir
-                    </a>
+                    {d.justificatif ? (
+                      <a href={d.justificatif} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ width: 14, height: 14 }}>
+                          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
+                        </svg>
+                        Voir
+                      </a>
+                    ) : (
+                      <span style={{ fontSize: 13, color: "var(--text-muted)" }}>Aucun</span>
+                    )}
                   </td>
                   <td>
                     <button className="btn btn-danger btn-sm" onClick={() => setDeleteConfirm({ id: d.id, type: "depense" })}>✕</button>
@@ -252,12 +255,16 @@ export default function DepensesPage() {
                   <td style={{ fontSize: 13 }}>{r.source || <span style={{ color: "var(--text-muted)" }}>—</span>}</td>
                   <td style={{ fontSize: 13, color: "var(--text-secondary)" }}>{r.creePar?.prenom} {r.creePar?.nom}</td>
                   <td>
-                    <a href={r.justificatif} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm">
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ width: 14, height: 14 }}>
-                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
-                      </svg>
-                      Voir
-                    </a>
+                    {r.justificatif ? (
+                      <a href={r.justificatif} target="_blank" rel="noopener noreferrer" className="btn btn-secondary btn-sm">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ width: 14, height: 14 }}>
+                          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
+                        </svg>
+                        Voir
+                      </a>
+                    ) : (
+                      <span style={{ fontSize: 13, color: "var(--text-muted)" }}>Aucun</span>
+                    )}
                   </td>
                   <td>
                     <button className="btn btn-danger btn-sm" onClick={() => setDeleteConfirm({ id: r.id, type: "recette" })}>✕</button>
@@ -276,7 +283,7 @@ export default function DepensesPage() {
             <div className="modal-header">
               <div>
                 <h3>{tab === "depenses" ? "Ajouter une dépense" : "Ajouter une recette"}</h3>
-                <p>Un justificatif est obligatoire</p>
+                <p>Les justificatifs sont recommandés mais optionnels</p>
               </div>
               <button className="modal-close" onClick={() => setShowModal(false)}>✕</button>
             </div>
@@ -305,6 +312,7 @@ export default function DepensesPage() {
                     <label className="form-label">Projet associé</label>
                     <select className="form-control" value={form.projetId} onChange={(e) => setForm({ ...form, projetId: e.target.value })}>
                       <option value="">Aucun projet</option>
+                      <option value="AUTRE">Autre</option>
                       {projets.map((p) => <option key={p.id} value={p.id}>{p.nom}</option>)}
                     </select>
                   </div>
@@ -319,7 +327,7 @@ export default function DepensesPage() {
                 <FileUpload
                   onUpload={(url) => setForm({ ...form, justificatif: url })}
                   label="Justificatif (facture / reçu / virement)"
-                  required
+                  required={false}
                 />
               </div>
               <div className="modal-footer">

@@ -43,7 +43,7 @@ export default function DashboardPage() {
       setStats(statsRes);
       setChartData(chartRes);
 
-      if (role !== "MEMBRE") {
+      if (!role.startsWith("MEMBRE")) {
         const [cotRes, depRes] = await Promise.all([
           fetch("/api/cotisations").then((r) => r.json()),
           fetch("/api/depenses").then((r) => r.json()),
@@ -229,7 +229,7 @@ export default function DashboardPage() {
       </div>
 
       {/* Pending Alerts */}
-      {role !== "MEMBRE" && (stats?.cotisationsEnAttente || 0) > 0 && (
+      {!role.startsWith("MEMBRE") && (stats?.cotisationsEnAttente || 0) > 0 && (
         <div className="alert alert-warning" style={{ marginBottom: 20 }}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
@@ -241,7 +241,7 @@ export default function DashboardPage() {
       )}
 
       {/* Recent Transactions */}
-      {role !== "MEMBRE" && (
+      {!role.startsWith("MEMBRE") && (
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 20 }}>
           {/* Recent Cotisations */}
           <div className="table-card">
@@ -310,7 +310,7 @@ export default function DashboardPage() {
       )}
 
       {/* Member view */}
-      {role === "MEMBRE" && (
+      {role.startsWith("MEMBRE") && (
         <div className="card" style={{ textAlign: "center", padding: 48 }}>
           <div style={{ fontSize: 48, marginBottom: 16 }}>🏦</div>
           <h3 style={{ fontSize: 20, fontWeight: 700, marginBottom: 8 }}>Bienvenue sur la plateforme JCI</h3>

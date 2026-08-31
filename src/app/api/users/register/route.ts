@@ -27,7 +27,7 @@ export async function POST(req: NextRequest) {
         prenom: data.prenom,
         email: data.email,
         password: hashedPassword,
-        role: "MEMBRE",
+        role: "MEMBRE_OBSERVATIF",
       },
     });
 

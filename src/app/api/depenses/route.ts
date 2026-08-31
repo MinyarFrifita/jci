@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { isAdmin } from "@/lib/utils";
 import { z } from "zod";
 
 const depenseSchema = z.object({
@@ -9,7 +10,7 @@ const depenseSchema = z.object({
   description: z.string().min(1),
   date: z.string(),
   projetId: z.string().optional(),
-  justificatif: z.string().min(1, "Un justificatif est obligatoire"),
+  justificatif: z.string().optional(),
 });
 
 const recetteSchema = z.object({
@@ -17,7 +18,7 @@ const recetteSchema = z.object({
   description: z.string().min(1),
   source: z.string().optional(),
   date: z.string(),
-  justificatif: z.string().min(1, "Un justificatif est obligatoire"),
+  justificatif: z.string().optional(),
 });
 
 // GET depenses
@@ -25,7 +26,7 @@ export async function GET(req: NextRequest) {
   const session = await getServerSession(authOptions);
   if (!session) return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
   const role = (session.user as { role?: string })?.role;
-  if (role !== "TRESORIER" && role !== "ADMIN") {
+  if (role !== "TRESORIER" && !isAdmin(role)) {
     return NextResponse.json({ error: "Accès refusé" }, { status: 403 });
   }
 
@@ -75,7 +76,7 @@ export async function POST(req: NextRequest) {
   const session = await getServerSession(authOptions);
   if (!session) return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
   const role = (session.user as { role?: string })?.role;
-  if (role !== "TRESORIER" && role !== "ADMIN") {
+  if (role !== "TRESORIER" && !isAdmin(role)) {
     return NextResponse.json({ error: "Accès refusé" }, { status: 403 });
   }
 
@@ -98,7 +99,7 @@ export async function POST(req: NextRequest) {
       description: data.description,
       date: new Date(data.date),
       projetId: data.projetId || null,
-      justificatif: data.justificatif,
+      justificatif: data.justificatif || null,
       creeParId: userId,
     },
   });
@@ -110,7 +111,7 @@ export async function DELETE(req: NextRequest) {
   const session = await getServerSession(authOptions);
   if (!session) return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
   const role = (session.user as { role?: string })?.role;
-  if (role !== "TRESORIER" && role !== "ADMIN") {
+  if (role !== "TRESORIER" && !isAdmin(role)) {
     return NextResponse.json({ error: "Accès refusé" }, { status: 403 });
   }
 

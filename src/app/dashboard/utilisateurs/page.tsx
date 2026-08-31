@@ -1,9 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
-import { getRoleLabel, formatDate } from "@/lib/utils";
+import { getRoleLabel, formatDate, SUPER_ADMIN_EMAIL } from "@/lib/utils";
 import type { User } from "@/types";
 
-const ROLES = ["ADMIN", "TRESORIER", "DIRECTEUR_PROJET", "MEMBRE"];
+const ROLES = ["SUPER_ADMIN", "ADMIN", "TRESORIER", "DIRECTEUR_PROJET", "MEMBRE_TITULAIRE", "MEMBRE_OBSERVATIF"];
 
 export default function UtilisateursPage() {
   const [users, setUsers] = useState<User[]>([]);
@@ -13,7 +13,7 @@ export default function UtilisateursPage() {
   const [search, setSearch] = useState("");
   const [actionLoading, setActionLoading] = useState<string | null>(null);
   const [showAddModal, setShowAddModal] = useState(false);
-  const [addForm, setAddForm] = useState({ nom: "", prenom: "", email: "", password: "", role: "MEMBRE" });
+  const [addForm, setAddForm] = useState({ nom: "", prenom: "", email: "", password: "", role: "MEMBRE_OBSERVATIF" });
   const [addError, setAddError] = useState("");
   const [addLoading, setAddLoading] = useState(false);
 
@@ -51,7 +51,7 @@ export default function UtilisateursPage() {
     if (res.ok) {
       // Update role if not MEMBRE
       const user = await res.json();
-      if (addForm.role !== "MEMBRE") {
+      if (addForm.role !== "MEMBRE_OBSERVATIF") {
         await fetch("/api/users", {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
@@ -59,7 +59,7 @@ export default function UtilisateursPage() {
         });
       }
       setShowAddModal(false);
-      setAddForm({ nom: "", prenom: "", email: "", password: "", role: "MEMBRE" });
+      setAddForm({ nom: "", prenom: "", email: "", password: "", role: "MEMBRE_OBSERVATIF" });
       fetchUsers();
     } else {
       const data = await res.json();
@@ -92,7 +92,7 @@ export default function UtilisateursPage() {
         {ROLES.map((role) => (
           <div key={role} className="stat-card">
             <div className="stat-label">{getRoleLabel(role)}</div>
-            <div className="stat-value" style={{ color: role === "ADMIN" ? "var(--accent-gold)" : role === "TRESORIER" ? "var(--primary-light-blue)" : role === "DIRECTEUR_PROJET" ? "var(--accent-teal)" : "var(--text-primary)" }}>
+            <div className="stat-value" style={{ color: role === "SUPER_ADMIN" ? "var(--accent-red, #e74c3c)" : role === "ADMIN" ? "var(--accent-gold)" : role === "TRESORIER" ? "var(--primary-light-blue)" : role === "DIRECTEUR_PROJET" ? "var(--accent-teal)" : "var(--text-primary)" }}>
               {roleCount(role)}
             </div>
             <div className="stat-meta">utilisateur{roleCount(role) !== 1 ? "s" : ""}</div>
@@ -167,7 +167,7 @@ export default function UtilisateursPage() {
                         {ROLES.map((r) => <option key={r} value={r}>{getRoleLabel(r)}</option>)}
                       </select>
                     ) : (
-                      <span className={`badge ${u.role === "ADMIN" ? "badge-warning" : u.role === "TRESORIER" ? "badge-info" : u.role === "DIRECTEUR_PROJET" ? "badge-teal" : "badge-teal"}`}>
+                      <span className={`badge ${u.role === "SUPER_ADMIN" ? "badge-danger" : u.role === "ADMIN" ? "badge-warning" : u.role === "TRESORIER" ? "badge-info" : u.role === "DIRECTEUR_PROJET" ? "badge-teal" : "badge-teal"}`}>
                         {getRoleLabel(u.role)}
                       </span>
                     )}
@@ -179,7 +179,9 @@ export default function UtilisateursPage() {
                   </td>
                   <td style={{ color: "var(--text-secondary)", fontSize: 13 }}>{formatDate(u.createdAt)}</td>
                   <td>
-                    {editUser?.id === u.id ? (
+                    {u.email === SUPER_ADMIN_EMAIL ? (
+                      <span className="badge badge-warning" style={{ fontSize: 11 }}>Inaltérable</span>
+                    ) : editUser?.id === u.id ? (
                       <div style={{ display: "flex", gap: 6 }}>
                         <button className="btn btn-success btn-sm" disabled={actionLoading === u.id}
                           onClick={() => handleUpdate(u.id, { role: newRole as User["role"] })}>

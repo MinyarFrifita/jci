@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { isAdmin } from "@/lib/utils";
 import { z } from "zod";
 
 const rapportSchema = z.object({
@@ -39,7 +40,7 @@ export async function POST(req: NextRequest) {
   const session = await getServerSession(authOptions);
   if (!session) return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
   const role = (session.user as { role?: string })?.role;
-  if (!["DIRECTEUR_PROJET", "ADMIN"].includes(role || "")) {
+  if (!["DIRECTEUR_PROJET", "ADMIN", "SUPER_ADMIN"].includes(role || "")) {
     return NextResponse.json({ error: "Accès refusé" }, { status: 403 });
   }
   const userId = (session.user as { id?: string })?.id!;
@@ -57,7 +58,7 @@ export async function PATCH(req: NextRequest) {
   const session = await getServerSession(authOptions);
   if (!session) return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
   const role = (session.user as { role?: string })?.role;
-  if (role !== "ADMIN" && role !== "TRESORIER") {
+  if (!isAdmin(role) && role !== "TRESORIER") {
     return NextResponse.json({ error: "Accès refusé" }, { status: 403 });
   }
 

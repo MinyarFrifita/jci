@@ -3,8 +3,9 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 model User {
@@ -13,7 +14,7 @@ model User {
   prenom    String
   email     String   @unique
   password  String
-  role      String   @default("MEMBRE")
+  role      String   @default("MEMBRE_OBSERVATIF")
   actif     Boolean  @default(true)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -62,7 +63,7 @@ model Depense {
   description  String
   date         DateTime @default(now())
   projetId     String?
-  justificatif String
+  justificatif String?
   creeParId    String
   createdAt    DateTime @default(now())
 
@@ -76,7 +77,7 @@ model Recette {
   description  String
   source       String?
   date         DateTime @default(now())
-  justificatif String
+  justificatif String?
   creeParId    String
   createdAt    DateTime @default(now())
 

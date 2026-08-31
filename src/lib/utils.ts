@@ -24,12 +24,26 @@ export const formatDatetime = (date: string | Date): string => {
   }).format(new Date(date));
 };
 
+export const SUPER_ADMIN_EMAIL = "menyar24@icloud.com";
+
+/** Returns true if the role has admin-level privileges (ADMIN or SUPER_ADMIN) */
+export const isAdmin = (role: string | undefined | null): boolean => {
+  return role === "ADMIN" || role === "SUPER_ADMIN";
+};
+
+/** Returns true if this is the protected Super Admin account */
+export const isSuperAdmin = (email: string | undefined | null): boolean => {
+  return email === SUPER_ADMIN_EMAIL;
+};
+
 export const getRoleLabel = (role: string): string => {
   const labels: Record<string, string> = {
+    SUPER_ADMIN: "Super Administrateur",
     ADMIN: "Administrateur",
     TRESORIER: "Trésorier",
     DIRECTEUR_PROJET: "Directeur de Projet",
-    MEMBRE: "Membre",
+    MEMBRE_TITULAIRE: "Membre Titulaire",
+    MEMBRE_OBSERVATIF: "Membre Observatif",
   };
   return labels[role] || role;
 };

@@ -11,7 +11,7 @@ const navItems = [
       {
         label: "Tableau de bord",
         href: "/dashboard",
-        roles: ["ADMIN", "TRESORIER", "DIRECTEUR_PROJET", "MEMBRE"],
+        roles: ["SUPER_ADMIN", "ADMIN", "TRESORIER", "DIRECTEUR_PROJET", "MEMBRE_TITULAIRE"],
         icon: (
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
@@ -27,7 +27,7 @@ const navItems = [
       {
         label: "Cotisations",
         href: "/dashboard/cotisations",
-        roles: ["ADMIN", "TRESORIER", "MEMBRE"],
+        roles: ["SUPER_ADMIN", "ADMIN", "TRESORIER", "MEMBRE_TITULAIRE", "MEMBRE_OBSERVATIF"],
         icon: (
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <rect x="2" y="5" width="20" height="14" rx="2"/>
@@ -38,7 +38,7 @@ const navItems = [
       {
         label: "Dépenses & Recettes",
         href: "/dashboard/depenses",
-        roles: ["ADMIN", "TRESORIER"],
+        roles: ["SUPER_ADMIN", "ADMIN", "TRESORIER"],
         icon: (
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <line x1="12" y1="1" x2="12" y2="23"/>
@@ -49,7 +49,7 @@ const navItems = [
       {
         label: "Rapports Projets",
         href: "/dashboard/projets",
-        roles: ["ADMIN", "TRESORIER", "DIRECTEUR_PROJET"],
+        roles: ["SUPER_ADMIN", "ADMIN", "TRESORIER", "DIRECTEUR_PROJET"],
         icon: (
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
@@ -61,7 +61,7 @@ const navItems = [
       {
         label: "Rapports Financiers",
         href: "/dashboard/rapports",
-        roles: ["ADMIN", "TRESORIER"],
+        roles: ["SUPER_ADMIN", "ADMIN", "TRESORIER"],
         icon: (
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
@@ -76,7 +76,7 @@ const navItems = [
       {
         label: "Utilisateurs",
         href: "/dashboard/utilisateurs",
-        roles: ["ADMIN"],
+        roles: ["SUPER_ADMIN", "ADMIN"],
         icon: (
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
@@ -93,7 +93,7 @@ const navItems = [
       {
         label: "Mon Profil",
         href: "/dashboard/profil",
-        roles: ["ADMIN", "TRESORIER", "DIRECTEUR_PROJET", "MEMBRE"],
+        roles: ["SUPER_ADMIN", "ADMIN", "TRESORIER", "DIRECTEUR_PROJET", "MEMBRE_TITULAIRE", "MEMBRE_OBSERVATIF"],
         icon: (
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
@@ -108,7 +108,7 @@ const navItems = [
 export default function Sidebar({ isOpen, setIsOpen }: { isOpen?: boolean, setIsOpen?: (v: boolean) => void }) {
   const pathname = usePathname();
   const { data: session } = useSession();
-  const role = (session?.user as { role?: string })?.role || "MEMBRE";
+  const role = (session?.user as { role?: string })?.role || "MEMBRE_OBSERVATIF";
   const name = session?.user?.name || "";
   const initials = name.split(" ").map((n: string) => n[0]).join("").substring(0, 2).toUpperCase();
 

@@ -1,4 +1,4 @@
-export type Role = "ADMIN" | "TRESORIER" | "DIRECTEUR_PROJET" | "MEMBRE";
+export type Role = "SUPER_ADMIN" | "ADMIN" | "TRESORIER" | "DIRECTEUR_PROJET" | "MEMBRE_TITULAIRE" | "MEMBRE_OBSERVATIF";
 export type StatutPaiement = "EN_ATTENTE" | "VALIDE" | "REJETE";
 export type StatutRapport = "SOUMIS" | "APPROUVE" | "REJETE";
 
@@ -44,7 +44,7 @@ export interface Depense {
   description: string;
   date: string;
   projetId?: string;
-  justificatif: string;
+  justificatif?: string | null;
   creeParId: string;
   createdAt: string;
   creePar?: User;
@@ -57,7 +57,7 @@ export interface Recette {
   description: string;
   source?: string;
   date: string;
-  justificatif: string;
+  justificatif?: string | null;
   creeParId: string;
   createdAt: string;
   creePar?: User;

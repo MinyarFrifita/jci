@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
-import { formatCurrency, formatDate } from "@/lib/utils";
+import { formatCurrency, formatDate, isAdmin } from "@/lib/utils";
 import StatusBadge from "@/components/StatusBadge";
 import FileUpload from "@/components/FileUpload";
 import { exportTableToPDF } from "@/lib/exportPdf";
@@ -19,11 +19,23 @@ export default function CotisationsPage() {
   const [filterStatut, setFilterStatut] = useState("");
   const [actionLoading, setActionLoading] = useState<string | null>(null);
 
-  const [form, setForm] = useState({ montant: "", datePaiement: "", preuvePaiement: "" });
+  const [form, setForm] = useState({ montant: "", datePaiement: "", preuvePaiement: "", membreId: "" });
   const [formError, setFormError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [users, setUsers] = useState<any[]>([]);
 
-  useEffect(() => { fetchCotisations(); }, [filterStatut]);
+  const isMembre = role.startsWith("MEMBRE");
+
+  useEffect(() => { 
+    fetchCotisations(); 
+    if (isAdmin(role) || role === "TRESORIER") fetchUsers();
+  }, [filterStatut, role]);
+
+  const fetchUsers = async () => {
+    const res = await fetch("/api/users");
+    const data = await res.json();
+    setUsers(Array.isArray(data) ? data : []);
+  };
 
   const fetchCotisations = async () => {
     setLoading(true);
@@ -43,11 +55,11 @@ export default function CotisationsPage() {
     const res = await fetch("/api/cotisations", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ montant: parseFloat(form.montant), preuvePaiement: form.preuvePaiement, datePaiement: form.datePaiement }),
+      body: JSON.stringify({ montant: parseFloat(form.montant), preuvePaiement: form.preuvePaiement, datePaiement: form.datePaiement, membreId: form.membreId }),
     });
     if (res.ok) {
       setShowForm(false);
-      setForm({ montant: "", datePaiement: "", preuvePaiement: "" });
+      setForm({ montant: "", datePaiement: "", preuvePaiement: "", membreId: "" });
       fetchCotisations();
     } else {
       const data = await res.json();
@@ -76,7 +88,7 @@ export default function CotisationsPage() {
     exportTableToPDF(
       "Liste des Cotisations",
       [
-        { header: "Membre", accessor: (c) => role !== "MEMBRE" ? `${c.membre?.prenom} ${c.membre?.nom}` : "Moi" },
+        { header: "Membre", accessor: (c) => !isMembre ? `${c.membre?.prenom} ${c.membre?.nom}` : "Moi" },
         { header: "Montant", accessor: (c) => formatCurrency(c.montant) },
         { header: "Date", accessor: (c) => formatDate(c.datePaiement) },
         { header: "Statut", accessor: (c) => c.statut },
@@ -92,14 +104,14 @@ export default function CotisationsPage() {
       <div className="page-header">
         <div className="page-header-text">
           <h2>Gestion des Cotisations</h2>
-          <p>{role === "MEMBRE" ? "Soumettez et suivez vos cotisations" : "Validez les paiements des membres"}</p>
+          <p>{isMembre ? "Soumettez et suivez vos cotisations" : "Validez les paiements des membres"}</p>
         </div>
         <div className="page-header-actions" style={{ display: "flex", gap: "12px" }}>
           <button className="btn btn-secondary" onClick={handleExportPDF}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ width: 18, height: 18 }}><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><line x1="9" y1="15" x2="15" y2="15"></line></svg>
             Exporter PDF
           </button>
-          {role === "MEMBRE" && (
+          {(isMembre || isAdmin(role)) && (
             <button className="btn btn-primary" onClick={() => setShowForm(true)}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
               Soumettre une cotisation
@@ -109,7 +121,7 @@ export default function CotisationsPage() {
       </div>
 
       {/* Stats */}
-      {role !== "MEMBRE" && (
+      {!isMembre && (
         <div className="stats-grid" style={{ marginBottom: 24 }}>
           <div className="stat-card blue">
             <div className="stat-icon blue">
@@ -163,19 +175,19 @@ export default function CotisationsPage() {
           <table className="data-table">
             <thead>
               <tr>
-                {role !== "MEMBRE" && <th>Membre</th>}
+                {!isMembre && <th>Membre</th>}
                 <th>Montant</th>
                 <th>Date Paiement</th>
                 <th>Statut</th>
                 <th>Commentaire</th>
                 <th>Preuve</th>
-                {role !== "MEMBRE" && <th>Actions</th>}
+                {!isMembre && <th>Actions</th>}
               </tr>
             </thead>
             <tbody>
               {cotisations.length === 0 ? (
                 <tr>
-                  <td colSpan={role !== "MEMBRE" ? 7 : 5}>
+                  <td colSpan={!isMembre ? 7 : 5}>
                     <div className="table-empty">
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="2" y="5" width="20" height="14" rx="2"/></svg>
                       <p>Aucune cotisation trouvée</p>
@@ -184,7 +196,7 @@ export default function CotisationsPage() {
                 </tr>
               ) : cotisations.map((c) => (
                 <tr key={c.id}>
-                  {role !== "MEMBRE" && (
+                  {!isMembre && (
                     <td>
                       <div style={{ fontWeight: 600 }}>{c.membre?.prenom} {c.membre?.nom}</div>
                       <div style={{ fontSize: 12, color: "var(--text-secondary)" }}>{c.membre?.email}</div>
@@ -206,22 +218,16 @@ export default function CotisationsPage() {
                       </a>
                     )}
                   </td>
-                  {role !== "MEMBRE" && (
+                  {!isMembre && (
                     <td>
-                      {c.statut === "EN_ATTENTE" && (
-                        <div style={{ display: "flex", gap: 6 }}>
-                          <button
-                            className="btn btn-success btn-sm"
-                            disabled={actionLoading === c.id}
-                            onClick={() => handleValidate(c.id, "VALIDE")}
-                          >✓ Valider</button>
-                          <button
-                            className="btn btn-danger btn-sm"
-                            disabled={actionLoading === c.id}
-                            onClick={() => { setShowRejectModal(c.id); setRejectComment(""); }}
-                          >✗ Rejeter</button>
-                        </div>
-                      )}
+                      <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                        {c.statut !== "VALIDE" && (
+                          <button className="btn btn-success btn-sm" disabled={actionLoading === c.id} onClick={() => handleValidate(c.id, "VALIDE")}>✓ Valider</button>
+                        )}
+                        {c.statut !== "REJETE" && (
+                          <button className="btn btn-danger btn-sm" disabled={actionLoading === c.id} onClick={() => { setShowRejectModal(c.id); setRejectComment(""); }}>✗ Rejeter</button>
+                        )}
+                      </div>
                     </td>
                   )}
                 </tr>
@@ -257,6 +263,17 @@ export default function CotisationsPage() {
                       onChange={(e) => setForm({ ...form, datePaiement: e.target.value })} />
                   </div>
                 </div>
+                {!isMembre && (
+                  <div className="form-group">
+                    <label className="form-label">Membre <span className="required">*</span></label>
+                    <select className="form-control" value={form.membreId} onChange={(e) => setForm({ ...form, membreId: e.target.value })} required>
+                      <option value="">Sélectionner un membre</option>
+                      {users.map((u) => (
+                        <option key={u.id} value={u.id}>{u.prenom} {u.nom} ({u.email})</option>
+                      ))}
+                    </select>
+                  </div>
+                )}
                 <FileUpload
                   onUpload={(url) => setForm({ ...form, preuvePaiement: url })}
                   label="Preuve de paiement"

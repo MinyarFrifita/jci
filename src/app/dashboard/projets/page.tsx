@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
-import { formatCurrency, formatDate } from "@/lib/utils";
+import { formatCurrency, formatDate, isAdmin } from "@/lib/utils";
 import StatusBadge from "@/components/StatusBadge";
 import FileUpload from "@/components/FileUpload";
 import type { RapportProjet, Projet } from "@/types";
@@ -16,6 +16,10 @@ export default function ProjetsPage() {
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [showDetail, setShowDetail] = useState<RapportProjet | null>(null);
+  const [showCreateProjet, setShowCreateProjet] = useState(false);
+  const [users, setUsers] = useState<any[]>([]);
+  const [projetForm, setProjetForm] = useState({ nom: "", description: "", directeurId: "", dateDebut: new Date().toISOString().split("T")[0] });
+  const [projetSubmitting, setProjetSubmitting] = useState(false);
   const [showValidateModal, setShowValidateModal] = useState<{ id: string; action: "APPROUVE" | "REJETE" } | null>(null);
   const [comment, setComment] = useState("");
   const [formError, setFormError] = useState("");
@@ -32,7 +36,8 @@ export default function ProjetsPage() {
   useEffect(() => {
     fetchRapports();
     fetchProjets();
-  }, []);
+    if (isAdmin(role)) fetchUsers();
+  }, [role]);
 
   const fetchRapports = async () => {
     setLoading(true);
@@ -46,6 +51,36 @@ export default function ProjetsPage() {
     const res = await fetch("/api/projets");
     const data = await res.json();
     setProjets(Array.isArray(data) ? data : []);
+  };
+
+  const fetchUsers = async () => {
+    const res = await fetch("/api/users");
+    const data = await res.json();
+    setUsers(Array.isArray(data) ? data : []);
+  };
+
+  const handleCreateProjet = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setFormError("");
+    if (!projetForm.nom || !projetForm.directeurId) {
+      setFormError("Le nom et le directeur sont obligatoires.");
+      return;
+    }
+    setProjetSubmitting(true);
+    const res = await fetch("/api/projets", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(projetForm),
+    });
+    if (res.ok) {
+      setShowCreateProjet(false);
+      setProjetForm({ nom: "", description: "", directeurId: "", dateDebut: new Date().toISOString().split("T")[0] });
+      fetchProjets();
+    } else {
+      const data = await res.json();
+      setFormError(data.error || "Erreur lors de la création du projet.");
+    }
+    setProjetSubmitting(false);
   };
 
   const addDetailItem = (type: "revenu" | "depense") => {
@@ -153,7 +188,13 @@ export default function ProjetsPage() {
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" style={{ width: 18, height: 18 }}><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><line x1="9" y1="15" x2="15" y2="15"></line></svg>
             Exporter PDF
           </button>
-          {(role === "DIRECTEUR_PROJET" || role === "ADMIN") && (
+          {isAdmin(role) && (
+            <button className="btn btn-primary" onClick={() => setShowCreateProjet(true)} style={{ background: "var(--accent-teal)" }}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+              Créer un projet
+            </button>
+          )}
+          {(role === "DIRECTEUR_PROJET" || isAdmin(role)) && (
             <button className="btn btn-primary" onClick={() => setShowModal(true)}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
               Soumettre un rapport
@@ -233,7 +274,7 @@ export default function ProjetsPage() {
                   <td>
                     <div style={{ display: "flex", gap: 6 }}>
                       <button className="btn btn-secondary btn-sm" onClick={() => setShowDetail(r)}>Détails</button>
-                      {r.statut === "SOUMIS" && (role === "ADMIN" || role === "TRESORIER") && (
+                      {r.statut === "SOUMIS" && (isAdmin(role) || role === "TRESORIER") && (
                         <>
                           <button className="btn btn-success btn-sm" disabled={actionLoading === r.id}
                             onClick={() => { setShowValidateModal({ id: r.id, action: "APPROUVE" }); setComment(""); }}>
@@ -334,6 +375,48 @@ export default function ProjetsPage() {
                 <button type="button" className="btn btn-secondary" onClick={() => setShowModal(false)}>Annuler</button>
                 <button type="submit" className="btn btn-primary" disabled={submitting}>
                   {submitting ? "Soumission..." : "Soumettre le rapport"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Create Projet Modal */}
+      {showCreateProjet && (
+        <div className="modal-overlay" onClick={() => setShowCreateProjet(false)}>
+          <div className="modal" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <div><h3>Créer un nouveau projet</h3><p>Assignez un directeur à ce projet</p></div>
+              <button className="modal-close" onClick={() => setShowCreateProjet(false)}>✕</button>
+            </div>
+            <form onSubmit={handleCreateProjet}>
+              <div className="modal-body">
+                {formError && <div className="alert alert-error">{formError}</div>}
+                <div className="form-group">
+                  <label className="form-label">Nom du projet <span className="required">*</span></label>
+                  <input type="text" className="form-control" value={projetForm.nom} onChange={(e) => setProjetForm({ ...projetForm, nom: e.target.value })} required />
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Description</label>
+                  <textarea className="form-control" rows={3} value={projetForm.description} onChange={(e) => setProjetForm({ ...projetForm, description: e.target.value })} />
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Directeur de projet <span className="required">*</span></label>
+                  <select className="form-control" value={projetForm.directeurId} onChange={(e) => setProjetForm({ ...projetForm, directeurId: e.target.value })} required>
+                    <option value="">Sélectionner un utilisateur</option>
+                    {users.map(u => <option key={u.id} value={u.id}>{u.prenom} {u.nom} ({u.email})</option>)}
+                  </select>
+                </div>
+                <div className="form-group">
+                  <label className="form-label">Date de début <span className="required">*</span></label>
+                  <input type="date" className="form-control" value={projetForm.dateDebut} onChange={(e) => setProjetForm({ ...projetForm, dateDebut: e.target.value })} required />
+                </div>
+              </div>
+              <div className="modal-footer">
+                <button type="button" className="btn btn-secondary" onClick={() => setShowCreateProjet(false)}>Annuler</button>
+                <button type="submit" className="btn btn-primary" disabled={projetSubmitting}>
+                  {projetSubmitting ? "Création..." : "Créer le projet"}
                 </button>
               </div>
             </form>

@@ -2,12 +2,14 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { isAdmin } from "@/lib/utils";
 import { z } from "zod";
 
 const cotisationSchema = z.object({
   montant: z.number().positive(),
   preuvePaiement: z.string().min(1),
   datePaiement: z.string().optional(),
+  membreId: z.string().optional(),
 });
 
 // GET cotisations - filtered by role
@@ -53,9 +55,15 @@ export async function POST(req: NextRequest) {
   const body = await req.json();
   const data = cotisationSchema.parse(body);
 
+  let targetUserId = userId;
+  const role = (session.user as { role?: string })?.role;
+  if ((isAdmin(role) || role === "TRESORIER") && data.membreId) {
+    targetUserId = data.membreId;
+  }
+
   const cotisation = await prisma.cotisation.create({
     data: {
-      membreId: userId,
+      membreId: targetUserId,
       montant: data.montant,
       preuvePaiement: data.preuvePaiement,
       datePaiement: data.datePaiement ? new Date(data.datePaiement) : new Date(),
@@ -71,7 +79,7 @@ export async function PATCH(req: NextRequest) {
   const session = await getServerSession(authOptions);
   if (!session) return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
   const role = (session.user as { role?: string })?.role;
-  if (role !== "TRESORIER" && role !== "ADMIN") {
+  if (role !== "TRESORIER" && !isAdmin(role)) {
     return NextResponse.json({ error: "Accès refusé" }, { status: 403 });
   }
 
